@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Voicenet"
+version = "0.1.1.dev0"
+description = "CPU-only local WAV MFCC feature extraction"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [{name = "Akshat Gupta, Ridhima Garg, Laxman Singh Tomar"}]
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+dependencies = [
+  "numpy==2.6.0",
+  "scipy==1.18.1",
+  "scikit-learn==1.10.0",
+  "python-speech-features==0.6",
+]
+
+[tool.setuptools]
+packages = ["voicenet", "voicenet.feature_extraction"]
+include-package-data = false

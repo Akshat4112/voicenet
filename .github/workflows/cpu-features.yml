@@ -1,0 +1,75 @@
+name: CPU feature-only install and regression tests
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  installed-feature-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      # Non-cone sparse checkout uses blob:none and only the following source paths.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /LICENSE
+            /README.md
+            /pyproject.toml
+            /setup.py
+            /setup.cfg
+            /requirements.txt
+            /requirements-build.txt
+            /voicenet/__init__.py
+            /voicenet/feature_extraction/
+            /tests/
+            /scripts/verify_feature_package.py
+            /legacy/requirements.txt.archive
+            /legacy/setup.py.archive
+            /legacy/setup.cfg.archive
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm source-only checkout and unchanged archival files
+        run: |
+          test ! -e models
+          test ! -e notebooks
+          test ! -e other-files
+          test ! -e src
+          test ! -e voicenet/models
+          test ! -e voicenet/training
+          test ! -e voicenet/datasets
+          test "$(git hash-object legacy/requirements.txt.archive)" = e38e01c352d738c07d5048363f828a090b374115
+          test "$(git hash-object legacy/setup.py.archive)" = fd00aeedef35322e8618503397e9532faae40fef
+          test "$(git hash-object legacy/setup.cfg.archive)" = 9d5f797981b69a755547e7cf592e33a87675ad45
+          sha256sum requirements.txt requirements-build.txt
+      - name: Install exact CPU/build locks in clean local venv
+        run: |
+          python -m venv "$RUNNER_TEMP/voice-feature"
+          py="$RUNNER_TEMP/voice-feature/bin/python"
+          "$py" -m pip install --only-binary=:all: --require-hashes --force-reinstall -r requirements-build.txt
+          "$py" -m pip install --only-binary=numpy,scipy,scikit-learn,joblib,threadpoolctl,narwhals,cloudpickle --no-binary=python-speech-features --no-build-isolation --require-hashes -r requirements.txt
+          "$py" -m pip check
+      - name: Build source-only wheel and independently exercise installed API
+        run: |
+          py="$RUNNER_TEMP/voice-feature/bin/python"
+          mkdir "$RUNNER_TEMP/voicenet-wheel"
+          "$py" -m pip wheel --no-build-isolation --no-index --no-deps --wheel-dir "$RUNNER_TEMP/voicenet-wheel" .
+          set -- "$RUNNER_TEMP"/voicenet-wheel/*.whl
+          test "$#" -eq 1
+          "$py" -m pip install --no-index --no-deps "$1"
+          "$py" -m pip check
+          cd "$RUNNER_TEMP"
+          "$py" -I -B "$GITHUB_WORKSPACE/scripts/verify_feature_package.py" "$1"
+          "$py" -I -B -m unittest discover -s "$GITHUB_WORKSPACE/tests" -p test_mfcc.py -v
+      # No models, data downloads, notebook execution, artifact upload, or publication.
