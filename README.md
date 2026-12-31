@@ -1,190 +1,57 @@
-## Voicenet
-Comprehensive Python library for speech :speech_balloon: and voice :sound:.<br><br>
-![testimage](https://github.com/Robofied/Voicenet/blob/master/resources/Voicenet.png)
+# VoiceNet
 
-## Getting Started
-Voicenet is a comprehensive library for performing speech/voice based functions. It is capable of doing:
+**Local WAV feature extraction, CPU-only development path.** This checkout
+supports a small, tested MFCC feature API on CPython 3.12 Linux x86_64.
+Historical voice-attribute experiments, training scripts, notebooks and data
+downloaders are retained as archival source; they are not supported or
+installed by the current development package. No speaker-identification or
+gender-inference efficacy is claimed.
 
-* Gender detection based on the voice.
-* Feature extraction from voice
+## Verify the supported feature path
 
-<!-- * Pronunciation posterior score
-* Articulation-rate
-* Speech rate
-* Filler words
-* Age detection from voice.
-* Speech Enhancement and Noise Reduction
-* Emotion detection from voice.
-* Speaker Identification and segmentation 
-* Speech Tagging (Silence, Speech, Noise, Laughter, Song) -->
+Start with the exact [CPU environment and installation guide](docs/CPU_FEATURES.md).
+The source-only wheel installs only `voicenet` and
+`voicenet.feature_extraction`. Do not use the historical requirement pins,
+editable installs, unknown serialized models or the historical dataset
+download scripts.
 
-## Build Status
-
-In development, released [first model](https://github.com/Robofied/Voicenet/releases/tag/v1.0).
-
-## Installation
-
-### With pip
-
-
-### From Source
+After installing the supported non-editable package into the prescribed
+isolated environment, the feature API can be demonstrated without any
+recorded speech:
 
 ```python
-git clone https://github.com/Robofied/Voicenet
-cd Voicenet
-pip install -e .
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import numpy as np
+from scipy.io.wavfile import write
+from voicenet.feature_extraction import MFCC
+
+with TemporaryDirectory() as work:
+    # Invented non-speech samples, not a person's voice.
+    samples = np.random.default_rng(42).integers(
+        -1000, 1001, size=4000, dtype=np.int16)
+    path = Path(work) / "fixture.wav"
+    write(path, 16000, samples)
+    features = MFCC(path)
+    print(features.shape)  # frame count, 39 numeric features
 ```
 
-### Hardware Requirements
-
-Models are trained and run on these machines -:
-
-CPU(Octa-Core) 16GB RAM - Ubuntu 19.04 
-
-## Getting Started
-
-### Downloading pre-trained models and data
-
-You can download the models and data manually from the GitHub [releases](https://github.com/Robofied/Voicenet/releases) or use our download functions:
-
-```python
-from voicenet.datasets import stamerican
-
-(x_train, y_train), (x_test, y_test) = stamerican()
-
-stamerican will load data locally(relative to ~/voicenet/data/datasets)
-
-```
-If you are looking to work on ST-AEDS dataset with model training(we arlready have trained model but incase you want to train model again.) then you can skip this step as [training module](#Training-Models) already perform this step.
-
-
-### Making Predictions
-
-Trained models are saved in 'models/' directory
-
-```python
-from voicenet.models import GenderDetection
-
-## VoicePipeline is initialize with "gmm" model as it will use by default gmm models
-## VoicePipeline(model="gmm") //by deafult, other options are not available for now. 
-voicenet = GenderDetection(model="gmm")      
-winner = voicenet.predict('wav-file-path.wav')
-
-print(winner)
-
-```
-
-### Preparing Your Data
-
-If you are planning to use [training modules](#Training-Models) of Voicenet then you can skip this step totally for ST-AEDS dataset and for any other dataset you have to download data in a [specific format](#2.-Any-other-dataset) and then skip it if want to use training modules
-
-#### 1. ST-AEDS Dataset
-
-<!-- If you are planning to work on ST-AEDS Dataset then you can do it either manually or with converters -->
-
-<b>a. Manual</b>
-
-You have to download ST-AEDS Dataset from [here]() and then extract it and split it into training and testing sets for females and males both separately as shown below(directory structure) 
-
-![directory-structure](https://github.com/Robofied/Voicenet/blob/master/resources/ST-AEDS-directory.png)
-
-<b>b. With converters</b>
-
-```python
-from voicenet.datasets import stamerican
-
-(x_train, y_train), (x_test, y_test) = stamerican()
-
-stamerican will load data locally(relative to ~/voicenet/data/datasets)
-
-
-```
-
-#### 2. Any other dataset(Custom dataset)
-
-<b>a. Manual</b>
-
-You have to download/save your data into a directory which also contains subfolders female, male with thier respective females and males voice file.
-
-Moving forward you need to prepare data i.e, training/testing data splitting and follow this [directory structure](#ST--AEDS-Dataset)
-
-<b>b. With converters</b>
-
-You have to dowload/save your data into a directory which should contains subfolders female, male with thier respective females and males voice file.
-
-But in order to split dataset you can use -:
-
-```python
-
-from voicenet.data_preparation import SplitData
-
-data_dir = 'path-to-load-data-from-containing-females-males-folder'
-
-data_dir_females = 'path-to-load-data-from-containing-females-males-folder-and-load-only-females'
-
-data_dir_males = 'path-to-load-data-from-containing-females-males-folder-and-load-only-males'
-
-SplitData.universal_data_preparation(data_dir, data_dir_females, data_dir_males)
-
-```
-
-
-
-### Training Models
-
-
-
-#### 1. ST-AEDS Dataset
-
-```python
-
-from voicenet.training import GMMModelTraining
-
-gmm_model = GMMModelTraining()
-
-data_dir = 'path-to-load-data-from'
-model_save_dir = 'path-to-save-trained-model'
-
-gmm_model.train_model(data_dir = data_dir, model_dir = model_save_dir)
-```
-
-#### 2. Any other dataset
-
-```python
-
-from voicenet.training import GMMModelTraining
-
-gmm_model = GMMModelTraining(staeds_flag=False)
-
-data_dir = 'path-to-load-data-from-containing-females-males-folder'
-
-data_dir_females = 'path-to-load-data-from-containing-females-males-folder-and-load-only-females'
-
-data_dir_males = 'path-to-load-data-from-containing-females-males-folder-and-load-only-males'
-
-model_save_dir = 'path-to-save-trained-model'
-
-## Examples to load females/males data
-gmm_model.train_model(data_dir='data/raw/test', data_dir_females='data/raw/test/females', data_dir_males='data/raw/test/males', model_dir='models/')
-
-```
-
-
-## Contributing to Voicenet
-
-All contributions, bug reports, bug fixes, documentation improvements, enhancements and ideas are welcome.
-
-A detailed overview on how to contribute can be found in the contributing guide. There is also an overview on GitHub.
-
-If you are simply looking to start working with the voicenet codebase, navigate to the GitHub "issues" tab and start looking through interesting issues. There are a number of issues listed under Docs and good first issue where you could start out.
-
-You can also triage issues which may include reproducing bug reports, or asking for vital information such as version numbers or reproduction instructions.
-
-Or maybe through using you have an idea of your own or are looking for something in the documentation and thinking ‘this can be improved’. You can do something about it!
-
-Feel free to ask questions on the mailing list or on [Slack](https://robofied.slack.com).
-
-# License
-[BSD-3](https://github.com/Robofied/Voicenet/blob/master/LICENSE)
-
-
+The supported input is a trusted local mono integer PCM or normalized finite
+floating WAV, at 8 or 16 kHz, at least one 25 ms frame. The existing
+13-coefficient MFCC plus first/second deltas are preserved for that subset.
+There is no resampling, upload, download, model loading or classification.
+The regression tests use invented non-speech samples only; no benchmark
+quality or accuracy result is implied.
+
+## Historical research
+
+The 2020 setup and requirements remain byte-identical under
+[`legacy/`](legacy/README.md) for historical reference, and all prior
+source/model/notebook/history references remain unchanged. The old model
+pipeline deserializes unreviewed pickle files; do not execute it. The
+historical source and research artifacts need separate safety, rights,
+privacy, and reproducibility review before any inference or redistribution.
+Nothing new has been released.
+
+The existing [LICENSE](LICENSE) is retained unchanged; it does not establish
+third-party data or model rights.

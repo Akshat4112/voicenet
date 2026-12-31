@@ -1,69 +1,11 @@
-alabaster==0.7.12
-astroid==2.3.3
-Babel==2.8.0
-backcall==0.1.0
-certifi==2020.4.5.1
-chardet==3.0.4
-commonmark==0.9.1
-cycler==0.10.0
-decorator==4.4.2
-docutils==0.16
-idna==2.9
-imagesize==1.2.0
-ipykernel==5.2.1
-ipython==7.13.0
-ipython-genutils==0.2.0
-isort==4.3.21
-jedi==0.17.0
-Jinja2==2.11.2
-joblib==0.14.1
-jupyter-client==6.1.3
-jupyter-core==4.6.3
-kiwisolver==1.2.0
-lazy-object-proxy==1.4.3
-MarkupSafe==1.1.1
-matplotlib==3.2.1
-mccabe==0.6.1
-numpy==1.18.3
-packaging==20.3
-pandas==1.0.3
-parso==0.7.0
-pexpect==4.8.0
-pickleshare==0.7.5
-prompt-toolkit==3.0.5
-ptyprocess==0.6.0
-Pygments==2.6.1
-pylint==2.4.4
-pyparsing==2.4.7
-python-dateutil==2.8.1
-python-speech-features==0.6
-pytz==2019.3
-pyzmq==19.0.0
-recommonmark==0.6.0
-requests==2.23.0
-rinoh-typeface-dejavuserif==0.1.1
-rinoh-typeface-texgyrecursor==0.1.1
-rinoh-typeface-texgyreheros==0.1.1
-rinoh-typeface-texgyrepagella==0.1.1
-rinohtype==0.4.0
-rstcheck==3.3.1
-scikit-learn==0.22.2.post1
-scipy==1.4.1
-seaborn==0.10.0
-six==1.14.0
-sklearn==0.0
-snowballstemmer==2.0.0
-Sphinx==3.0.3
-sphinxcontrib-applehelp==1.0.2
-sphinxcontrib-devhelp==1.0.2
-sphinxcontrib-htmlhelp==1.0.3
-sphinxcontrib-jsmath==1.0.1
-sphinxcontrib-qthelp==1.0.3
-sphinxcontrib-serializinghtml==1.1.4
-tornado==6.0.4
-traitlets==4.3.3
-typed-ast==1.4.1
-urllib3==1.25.9
-wcwidth==0.1.9
-wget==3.2
-wrapt==1.11.2
+# Canonical CPython 3.12 Linux x86_64 CPU feature-only environment.
+# Only the existing Python Speech Features 0.6 project is source-only.
+# Hashes are the exact PyPI artifacts; see docs/CPU_FEATURES.md.
+numpy==2.6.0 --hash=sha256:9c1737987e8ec612b39a357447e3a6a4d5dbb385b05aa234ea913b2dacd3ecf4
+scipy==1.18.1 --hash=sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218
+scikit-learn==1.10.0 --hash=sha256:56f4186829649828fcad7860ffcb311ec33d3d015943af5ec1909233fd374098
+python-speech-features==0.6 --hash=sha256:a0aebf746464bc929dc3162cb369d7ff967c398c5120ddf5fb40a65f01b92b11
+joblib==1.6.0 --hash=sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba
+threadpoolctl==3.8.0 --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da
+narwhals==2.31.0 --hash=sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6
+cloudpickle==3.1.3 --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb
